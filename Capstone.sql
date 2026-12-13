@@ -45,9 +45,7 @@ FROM orders o
 WHERE region IN ('Abuja', 'Lagos')
 	AND sales_channel IN ('Web', 'Mobile')
 	AND order_status = 'Completed'
-	AND order_date BETWEEN '2026-01-01' AND '2026-06-30'
---GROUP BY region, sales_channel
---ORDER BY total_sales_amount DESC;
+	AND order_date BETWEEN '2026-01-01' AND '2026-06-30';
 
 --QUESTION 2 - JOIN + GROUP BY + HAVING + CASE
 SELECT c.customer_id, customer_name,
@@ -78,19 +76,6 @@ FROM
 	 GROUP BY category) 
 ORDER BY average_order_value DESC
 LIMIT 1;
----------------------
-WITH category_average AS
-	(SELECT category, ROUND(AVG(total_amount), 2) AS average_order_value
-	 FROM orders o
-	 	  JOIN products p
-		  ON o.product_id = p.product_id
-	 WHERE order_status = 'Completed'
-	 GROUP BY category)
-SELECT category, average_order_value
-FROM category_average
-WHERE average_order_value =
-		(SELECT MAX(average_order_value)
-		 FROM category_average);
 
 --QUESTION 4 - WINDOW FUNCTIONS
 WITH regional_ranking AS
@@ -120,7 +105,7 @@ FROM
 		ON o.customer_id = c.customer_id
 WHERE order_status = 'Completed';
 
---1. Query the view and identify the product with the HIGHEST total completed sales.
+---1. Query the view and identify the product with the HIGHEST total completed sales.
 SELECT *
 FROM vw_completed_sales;
 
@@ -131,12 +116,11 @@ GROUP BY 	product_name
 ORDER BY 	total_sales DESC
 LIMIT 		1;
 
---2. Create an index on orders.customer_id using the exact name: idx_orders_customer_id
+---2. Create an index on orders.customer_id using the exact name: idx_orders_customer_id
 CREATE INDEX IF NOT EXISTS idx_orders_customer_id
 ON orders(customer_id);
 
-/* 3. Demonstrate an UPDATE operation and then ROLLBACK or reverse the change
-   so that the original project dataset remains unchanged.*/
+---3. Demonstrate an UPDATE operation and then ROLLBACK or reverse the change so that the original project dataset remains unchanged.
 BEGIN;
 UPDATE 	orders
 SET 	order_status = 'Pending'
@@ -148,7 +132,7 @@ WHERE 	order_id = 500001
 
 ROLLBACK;
 
---4. Create a PostgreSQL function using the exact name: fn_customer_order_summary
+---4. Create a PostgreSQL function using the exact name: fn_customer_order_summary
 CREATE FUNCTION fn_customer_order_summary(p_customer_id INT)
 RETURNS TABLE(
 	customer_id INT, customer_name VARCHAR(100), region VARCHAR(50), segment VARCHAR(50),
